@@ -7,6 +7,95 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const TYPES = {reps: 'Peso corporal', weighted: 'Lastrado', weight: 'Gimnasio', time: 'Tiempo'};
 const KINDS = {normal: 'Series', superset: 'Superserie', ladder: 'Escalera', interval: 'Intervalos'};
 const LET = 'ABCDEFGH';
+const PROGS = {
+  hspu: 'Flexiones a pino (HSPU)', planche: 'Planche', fl: 'Front lever', pull: 'Dominadas', mu: 'Muscle-up',
+  push: 'Flexiones', dip: 'Fondos', legs: 'Pierna a una pierna', core: 'L-sit y core'
+};
+/* [id, nombre, tipo, grupo, descanso, progresión, paso]. Los ids existentes solo reciben progresión y paso. */
+const PROG_EX = [
+  ['pike', 'Flexiones en pica', 'reps', 'Hombro', 90, 'hspu', 1],
+  ['epike', 'Flexiones en pica con pies elevados', 'reps', 'Hombro', 90, 'hspu', 2],
+  ['wallhs', 'Pino contra la pared', 'time', 'Hombro / equilibrio', 90, 'hspu', 3],
+  ['hspuneg', 'Negativas de flexión a pino', 'reps', 'Hombro', 120, 'hspu', 4],
+  ['hspuwall', 'Flexiones a pino en pared', 'reps', 'Hombro', 150, 'hspu', 5],
+  ['hspudef', 'Flexiones a pino con déficit', 'reps', 'Hombro', 150, 'hspu', 6],
+  ['freehs', 'Pino libre', 'time', 'Equilibrio', 90, 'hspu', 7],
+  ['freehspu', 'Flexiones a pino libres', 'reps', 'Hombro', 180, 'hspu', 8],
+  ['plean', 'Planche lean', 'time', 'Hombro / core', 90, 'planche', 1],
+  ['ppp', 'Pseudo planche push-ups', 'reps', 'Pecho / hombro', 90, 'planche', 2],
+  ['tuckpl', 'Tuck planche', 'time', 'Hombro / core', 120, 'planche', 3],
+  ['advtuckpl', 'Advanced tuck planche', 'time', 'Hombro / core', 150, 'planche', 4],
+  ['strpl', 'Straddle planche', 'time', 'Hombro / core', 180, 'planche', 5],
+  ['fullpl', 'Planche completa', 'time', 'Hombro / core', 180, 'planche', 6],
+  ['scap', 'Retracciones escapulares en barra', 'reps', 'Espalda', 60, 'fl', 1],
+  ['tuckfl', 'Tuck front lever', 'time', 'Espalda / core', 120, 'fl', 2],
+  ['advfl', 'Advanced tuck front lever', 'time', 'Espalda / core', 120, 'fl', 3],
+  ['flneg', 'Negativas de front lever', 'reps', 'Espalda / core', 150, 'fl', 4],
+  ['onelegfl', 'Front lever a una pierna', 'time', 'Espalda / core', 150, 'fl', 5],
+  ['strfl', 'Straddle front lever', 'time', 'Espalda / core', 180, 'fl', 6],
+  ['fullfl', 'Front lever completo', 'time', 'Espalda / core', 180, 'fl', 7],
+  ['hang', null, null, null, null, 'pull', 1],
+  ['austr', 'Remo australiano', 'reps', 'Espalda', 90, 'pull', 2],
+  ['pullneg', 'Dominadas negativas', 'reps', 'Espalda', 120, 'pull', 3],
+  ['pullband', 'Dominadas con banda', 'reps', 'Espalda', 90, 'pull', 4],
+  ['pullup', null, null, null, null, 'pull', 5],
+  ['wpullup', null, null, null, null, 'pull', 6],
+  ['archerpull', 'Dominadas arquero', 'reps', 'Espalda', 150, 'pull', 7],
+  ['oapneg', 'Negativas de dominada a una mano', 'reps', 'Espalda', 180, 'pull', 8],
+  ['explpull', 'Dominadas explosivas al pecho', 'reps', 'Espalda', 120, 'mu', 1],
+  ['mutrans', 'Transición de muscle-up en barra baja', 'reps', 'Espalda / pecho', 90, 'mu', 2],
+  ['muneg', 'Negativas de muscle-up', 'reps', 'Espalda / pecho', 150, 'mu', 3],
+  ['mu', 'Muscle-up en barra', 'reps', 'Espalda / pecho', 180, 'mu', 4],
+  ['inclpush', 'Flexiones inclinadas', 'reps', 'Pecho', 60, 'push', 1],
+  ['pushup', null, null, null, null, 'push', 2],
+  ['diampush', 'Flexiones diamante', 'reps', 'Pecho / tríceps', 75, 'push', 3],
+  ['archerpush', 'Flexiones arquero', 'reps', 'Pecho', 90, 'push', 4],
+  ['oaneg', 'Negativas de flexión a una mano', 'reps', 'Pecho', 120, 'push', 5],
+  ['oapush', 'Flexiones a una mano', 'reps', 'Pecho', 150, 'push', 6],
+  ['benchdip', 'Fondos en banco', 'reps', 'Tríceps', 60, 'dip', 1],
+  ['dipneg', 'Fondos negativos', 'reps', 'Pecho / tríceps', 90, 'dip', 2],
+  ['dip', null, null, null, null, 'dip', 3],
+  ['wdip', null, null, null, null, 'dip', 4],
+  ['ringdip', 'Fondos en anillas', 'reps', 'Pecho / tríceps', 120, 'dip', 5],
+  ['assistsq', 'Sentadilla a una pierna asistida', 'reps', 'Piernas', 60, 'legs', 1],
+  ['bulg', 'Sentadilla búlgara', 'reps', 'Piernas', 90, 'legs', 2],
+  ['boxpistol', 'Pistol a un cajón', 'reps', 'Piernas', 90, 'legs', 3],
+  ['pistol', null, null, null, null, 'legs', 4],
+  ['shrimp', 'Shrimp squat', 'reps', 'Piernas', 90, 'legs', 5],
+  ['hollow', null, null, null, null, 'core', 1],
+  ['tucklsit', 'Tuck L-sit', 'time', 'Core', 60, 'core', 2],
+  ['lsit', null, null, null, null, 'core', 3],
+  ['toes', 'Toes to bar', 'reps', 'Core', 90, 'core', 4],
+  ['dfneg', 'Negativas de dragon flag', 'reps', 'Core', 120, 'core', 5],
+  ['dflag', 'Dragon flag', 'reps', 'Core', 120, 'core', 6]
+];
+const SEED_VER = 2;
+const SKILL_ROUTINE = {id: 'r5', name: 'Habilidades: pino y front lever', blocks: [
+  {kind: 'normal', exIds: ['wallhs'], sets: 3, t: {sec: 30}},
+  {kind: 'normal', exIds: ['pike'], sets: 3, t: {reps: 8}},
+  {kind: 'normal', exIds: ['hspuneg'], sets: 3, t: {reps: 3}},
+  {kind: 'normal', exIds: ['tuckfl'], sets: 4, t: {sec: 10}},
+  {kind: 'superset', exIds: ['pullneg', 'dipneg'], sets: 3, t: {reps: 5}}]};
+function applyProgs(exs) {
+  for (const [id, name, type, group, rest, prog, lvl] of PROG_EX) {
+    const cur = exs.find(x => x.id === id);
+    if (cur) { if (!cur.prog) { cur.prog = prog; cur.lvl = lvl; } }
+    else if (name) exs.push({id, name, type, group, rest, custom: false, prog, lvl});
+  }
+  return exs;
+}
+function migrate(st) {
+  if ((st.seedVer || 1) >= SEED_VER) return;
+  applyProgs(st.exercises);
+  if (!st.routines.some(r => r.id === SKILL_ROUTINE.id)) st.routines.push(JSON.parse(JSON.stringify(SKILL_ROUTINE)));
+  st.seedVer = SEED_VER;
+}
+const stepsOf = prog => S.exercises.filter(x => x.prog === prog && !x.archived).sort((a, b) => num(a.lvl) - num(b.lvl));
+function stepInfo(ex) {
+  if (!ex.prog || !PROGS[ex.prog]) return null;
+  const st = stepsOf(ex.prog), i = st.findIndex(x => x.id === ex.id);
+  return i < 0 ? null : {name: PROGS[ex.prog], i, n: st.length, prev: st[i - 1], next: st[i + 1]};
+}
 const IC = {
   sw: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
   chk: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
@@ -78,9 +167,11 @@ function seed(withHistory = true) {
       {kind: 'normal', exIds: ['hang'], sets: 2, t: {sec: 45}}]},
     {id: 'r4', name: 'Intervalos de burpees', blocks: [
       {kind: 'interval', exIds: ['burpee'], interval: {work: 20, rest: 10, rounds: 8}},
-      {kind: 'normal', exIds: ['hollow'], sets: 3, t: {sec: 30}}]}
+      {kind: 'normal', exIds: ['hollow'], sets: 3, t: {sec: 30}}]},
+    JSON.parse(JSON.stringify(SKILL_ROUTINE))
   ];
-  const st = {v: 1, tab: 'train', settings: {bw: 75, rest: 90, sound: true, vib: true, autoRest: true}, exercises, routines, sessions: [], active: null, rest: null};
+  applyProgs(exercises);
+  const st = {v: 1, seedVer: SEED_VER, tab: 'train', settings: {bw: 75, rest: 90, sound: true, vib: true, autoRest: true}, exercises, routines, sessions: [], active: null, rest: null};
   if (withHistory) st.sessions = seedHistory(st);
   return st;
 }
@@ -403,7 +494,7 @@ function vSession() {
 function vBlock(b) {
   const per = b.exIds.length, iv = b.cfg.interval;
   const head = `<div class="bhead"><span class="tag k-${b.kind}">${KINDS[b.kind]}</span>${b.kind === 'interval' ? `<span class="mut">${iv.work} s trabajo · ${iv.rest} s descanso · ${iv.rounds} rondas</span>` : ''}<span class="grow"></span><button class="icon-btn" data-act="bmenu" data-b="${b.id}" aria-label="Opciones del bloque">⋯</button></div>`;
-  const heads = b.exIds.map((id, i) => `<div class="exh"><h3>${per > 1 ? `<i>${LET[i]}</i>` : ''}${E(nm(id))}</h3><p class="last">${lastLine(id)}</p></div>`).join('');
+  const heads = b.exIds.map((id, i) => `<div class="exh"><h3>${per > 1 ? `<i>${LET[i]}</i>` : ''}${E(nm(id))}</h3><p class="last">${lastLine(id)}</p>${vStep(b, id)}</div>`).join('');
   const rows = b.sets.map((r, i) => {
     const round = Math.floor(i / per);
     const lbl = per > 1 ? LET[i % per] + (round + 1) : b.kind === 'interval' ? 'R' + (round + 1) : String(round + 1);
@@ -413,6 +504,11 @@ function vBlock(b) {
     ? `<div class="bfoot"><button class="btn acc" data-act="ivstart" data-b="${b.id}">Iniciar intervalos</button></div>`
     : `<div class="bfoot"><button class="btn ghost sm" data-act="addset" data-b="${b.id}">+ ${per > 1 ? 'Ronda' : b.kind === 'ladder' ? 'Peldaño' : 'Serie'}</button></div>`;
   return `<article class="block">${head}${heads}<div class="rows">${rows}</div>${foot}</article>`;
+}
+function vStep(b, id) {
+  const si = stepInfo(exById(id)); if (!si) return '';
+  return `<div class="step"><span class="mut">${E(si.name)}: paso ${si.i + 1} de ${si.n}${si.next ? ' · siguiente: ' + E(si.next.name) : ' · último paso'}</span>
+    <span class="mini">${si.prev ? `<button data-act="swapx" data-b="${b.id}" data-from="${E(id)}" data-to="${E(si.prev.id)}" aria-label="Paso más fácil: ${E(si.prev.name)}">← Más fácil</button>` : ''}${si.next ? `<button data-act="swapx" data-b="${b.id}" data-from="${E(id)}" data-to="${E(si.next.id)}" aria-label="Paso más difícil: ${E(si.next.name)}">Más difícil →</button>` : ''}</span></div>`;
 }
 function totalTxt(r) { return `Total ${kf(num(S.active.bw) + num(r.kg))} kg (corporal + lastre)`; }
 function vRow(r, ex, lbl, rend, kind) {
@@ -459,7 +555,7 @@ function bdKind() {
 function bdList() {
   const q = BD.q.trim().toLowerCase();
   const list = S.exercises.filter(x => !x.archived && (!q || (x.name + ' ' + (x.group || '')).toLowerCase().includes(q)));
-  $('#bdList').innerHTML = list.map(x => { const i = BD.exIds.indexOf(x.id); return `<button class="pk${i >= 0 ? ' on' : ''}" data-act="bdpick" data-id="${E(x.id)}"><span class="n">${i >= 0 ? i + 1 : ''}</span><span class="grow">${E(x.name)}<small>${TYPES[x.type]}${x.group ? ' · ' + E(x.group) : ''}</small></span></button>`; }).join('') || '<p class="mut">Ningún ejercicio coincide. Créalo en la pestaña Ejercicios.</p>';
+  $('#bdList').innerHTML = list.map(x => { const i = BD.exIds.indexOf(x.id); return `<button class="pk${i >= 0 ? ' on' : ''}" data-act="bdpick" data-id="${E(x.id)}"><span class="n">${i >= 0 ? i + 1 : ''}</span><span class="grow">${E(x.name)}<small>${TYPES[x.type]}${x.prog && PROGS[x.prog] ? ' · ' + E(PROGS[x.prog]) + ' ' + num(x.lvl) : x.group ? ' · ' + E(x.group) : ''}</small></span></button>`; }).join('') || '<p class="mut">Ningún ejercicio coincide. Créalo en la pestaña Ejercicios.</p>';
   const ok = BD.kind === 'superset' ? BD.exIds.length >= 2 : BD.exIds.length >= 1;
   const btn = $('#bdOk'); btn.disabled = !ok;
   btn.textContent = ok ? `Añadir ${BD.kind === 'normal' && BD.exIds.length > 1 ? BD.exIds.length + ' ejercicios' : KINDS[BD.kind].toLowerCase()}` : BD.kind === 'superset' ? 'Elige al menos 2 ejercicios' : 'Elige un ejercicio';
@@ -509,15 +605,28 @@ function prSummary(id) {
   if (ex.type === 'time') return 'Mejor ' + Math.max(...d.map(p => num(p.s.sec))) + ' s';
   return 'Mejor ' + Math.max(...d.map(p => num(p.s.reps))) + ' reps';
 }
+function progView() {
+  const q = UI.libQ.trim().toLowerCase();
+  return Object.entries(PROGS).map(([k, title]) => {
+    let st = stepsOf(k); if (!st.length) return '';
+    if (q && !title.toLowerCase().includes(q)) st = st.filter(x => x.name.toLowerCase().includes(q));
+    if (!st.length) return '';
+    const all = stepsOf(k), reached = all.filter(x => doneSets(x.id, false).length).pop();
+    const ri = reached ? all.indexOf(reached) : -1, next = all[ri + 1];
+    return `<section class="prog"><h3>${E(title)}</h3><p class="mut" style="margin:2px 0 8px">${reached ? `Tu nivel: <b>${E(reached.name)}</b>${next ? ' · siguiente: ' + E(next.name) : ' · ¡progresión completa!'}` : 'Empieza por el paso 1'}</p>
+      <ol class="steps">${st.map(x => { const i = all.indexOf(x); return `<li><button class="stp${i <= ri ? ' got' : ''}${i === ri + 1 ? ' nxt' : ''}" data-act="exedit" data-id="${E(x.id)}"><span class="n">${i + 1}</span><span class="grow">${E(x.name)}<small>${TYPES[x.type]}${prSummary(x.id) ? ' · ' + prSummary(x.id) : ''}</small></span></button></li>`; }).join('')}</ol></section>`;
+  }).join('') || '<p class="empty">Ninguna progresión coincide.</p>';
+}
 function libList() {
+  if (UI.libType === 'prog') return progView();
   const q = UI.libQ.trim().toLowerCase();
   const list = S.exercises.filter(x => !x.archived && (UI.libType === 'all' || x.type === UI.libType) && (!q || (x.name + ' ' + (x.group || '')).toLowerCase().includes(q)));
-  return list.map(x => `<button class="card" data-act="exedit" data-id="${E(x.id)}"><span class="grow"><b>${E(x.name)}</b><span class="mut">${E(x.group || 'Sin grupo')}${prSummary(x.id) ? ' · ' + prSummary(x.id) : ''}</span></span><span class="badge">${TYPES[x.type]}</span></button>`).join('') || '<p class="empty">Ningún ejercicio coincide.</p>';
+  return list.map(x => `<button class="card" data-act="exedit" data-id="${E(x.id)}"><span class="grow"><b>${E(x.name)}</b><span class="mut">${x.prog && PROGS[x.prog] ? E(PROGS[x.prog]) + ', paso ' + num(x.lvl) : E(x.group || 'Sin grupo')}${prSummary(x.id) ? ' · ' + prSummary(x.id) : ''}</span></span><span class="badge">${TYPES[x.type]}</span></button>`).join('') || '<p class="empty">Ningún ejercicio coincide.</p>';
 }
 function vLibrary() {
   return `<div class="sesshead"><h1>Ejercicios</h1><button class="btn acc" data-act="exnew">+ Nuevo</button></div>
   <div class="libtop" style="margin-top:14px"><input class="search" type="search" id="libQ" placeholder="Buscar por nombre o grupo" value="${E(UI.libQ)}" autocomplete="off"></div>
-  <div class="chips">${[['all', 'Todos'], ...Object.entries(TYPES)].map(([k, l]) => `<button class="chip${UI.libType === k ? ' on' : ''}" data-act="libtype" data-k="${k}">${l}</button>`).join('')}</div>
+  <div class="chips">${[['all', 'Todos'], ['prog', 'Progresiones'], ...Object.entries(TYPES)].map(([k, l]) => `<button class="chip${UI.libType === k ? ' on' : ''}" data-act="libtype" data-k="${k}">${l}</button>`).join('')}</div>
   <div class="list" id="libList" style="margin-top:12px">${libList()}</div>`;
 }
 let ED = null;
@@ -528,6 +637,9 @@ function openEx(id) {
   openSheet(`<div class="sh-h"><h2>${ED.isNew ? 'Nuevo ejercicio' : 'Editar ejercicio'}</h2><button class="icon-btn" data-act="close" aria-label="Cerrar">✕</button></div>
     <label class="fld"><span>Nombre</span><input id="edName" value="${E(ED.name)}" placeholder="Ej. Muscle-up" autocomplete="off"></label>
     <div class="fld"><span>Cómo se registra</span><div class="seg" id="edType" style="flex-wrap:wrap">${Object.entries(TYPES).map(([k, l]) => `<button class="${ED.type === k ? 'on' : ''}" data-act="edtype" data-k="${k}">${l}</button>`).join('')}</div><small class="mut" id="edDesc">${desc[ED.type]}</small></div>
+    <div class="cfg" style="grid-template-columns:2fr 1fr"><label class="fld"><span>Progresión</span><select id="edProg"><option value="">Ninguna</option>${Object.entries(PROGS).map(([k, l]) => `<option value="${k}"${ED.prog === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="fld"><span>Paso nº</span><input id="edLvl" type="number" inputmode="decimal" step="any" min="0" value="${ED.lvl == null ? '' : E(ED.lvl)}" placeholder="1"></label></div>
+    <p class="note" style="margin-top:0">El paso ordena el ejercicio dentro de la progresión (usa 2,5 para meterlo entre el 2 y el 3).</p>
     <label class="fld"><span>Grupo muscular</span><input id="edGroup" value="${E(ED.group || '')}" placeholder="Ej. Espalda" autocomplete="off"></label>
     <label class="fld"><span>Descanso tras cada serie (s)</span><input id="edRest" type="number" inputmode="numeric" min="0" value="${ED.rest === '' || ED.rest == null ? '' : E(ED.rest)}" placeholder="Por defecto: ${num(S.settings.rest)}"></label>
     <div class="row2">${ED.isNew ? '' : '<button class="btn danger" data-act="exdel">Borrar</button>'}<button class="btn acc grow" data-act="exsave">Guardar</button></div>`);
@@ -692,6 +804,14 @@ const A = {
       <div class="list"><button class="btn" data-act="bmove" data-b="${b.id}" data-d="-1">Mover arriba</button><button class="btn" data-act="bmove" data-b="${b.id}" data-d="1">Mover abajo</button>
       <button class="btn" data-act="bpop" data-b="${b.id}">Quitar la última ${b.exIds.length > 1 ? 'ronda' : 'serie'}</button><button class="btn danger" data-act="bdel" data-b="${b.id}">Quitar bloque</button></div>`);
   },
+  swapx: (t, d) => {
+    const b = blk(d.b); if (!b) return;
+    if (b.sets.some(x => x.done)) return toast('Ya hay series hechas aquí: añade un bloque nuevo con ' + nm(d.to));
+    const per = b.exIds.length;
+    const nb = buildBlock({kind: b.kind, exIds: b.exIds.map(x => x === d.from ? d.to : x), sets: Math.max(1, Math.round(b.sets.length / per)), ladder: b.cfg.ladder, interval: b.cfg.interval, t: {}});
+    S.active.blocks = S.active.blocks.map(x => x.id === b.id ? nb : x);
+    save(); render(); toast('Cambiado a ' + nm(d.to));
+  },
   bmove: (t, d) => { const bs = S.active.blocks, i = bs.findIndex(b => b.id === d.b), j = i + num(d.d); if (j >= 0 && j < bs.length) [bs[i], bs[j]] = [bs[j], bs[i]]; closeSheet(); save(); render(); },
   bpop: (t, d) => { const b = blk(d.b); if (b) b.sets.splice(-b.exIds.length); closeSheet(); save(); render(); },
   bdel: (t, d) => { S.active.blocks = S.active.blocks.filter(b => b.id !== d.b); closeSheet(); save(); render(); },
@@ -737,7 +857,7 @@ const A = {
   exsave: () => {
     const name = $('#edName').value.trim(); if (!name) return toast('Ponle un nombre');
     const rest = $('#edRest').value;
-    const ex = {id: ED.id, name, type: ED.type, group: $('#edGroup').value.trim(), rest: rest === '' ? '' : num(rest), custom: ED.custom !== false};
+    const ex = {id: ED.id, name, type: ED.type, group: $('#edGroup').value.trim(), rest: rest === '' ? '' : num(rest), custom: ED.custom !== false, prog: $('#edProg').value || undefined, lvl: $('#edProg').value ? (num($('#edLvl').value) || 99) : undefined};
     if (ED.isNew) S.exercises.push(ex); else S.exercises = S.exercises.map(x => x.id === ex.id ? {...x, ...ex} : x);
     closeSheet(); save(); render(); toast('Ejercicio guardado');
   },
@@ -764,7 +884,7 @@ const A = {
     try {
       const d = JSON.parse($('#impTxt').value);
       if (!Array.isArray(d.exercises) || !Array.isArray(d.sessions) || !Array.isArray(d.routines)) throw 0;
-      confirmSheet('¿Reemplazar todos tus datos por esta copia?', 'Restaurar', () => { S = {...seed(false), ...d, settings: {...seed(false).settings, ...d.settings}}; save(); render(false); toast('Copia restaurada'); });
+      confirmSheet('¿Reemplazar todos tus datos por esta copia?', 'Restaurar', () => { S = {...seed(false), seedVer: 1, ...d, settings: {...seed(false).settings, ...d.settings}}; migrate(S); save(); render(false); toast('Copia restaurada'); });
     } catch (e) { toast('Ese texto no es una copia válida de Veltor'); }
   },
   clearsample: () => confirmSheet('¿Borrar el historial de ejemplo?', 'Borrar', () => { S.sessions = S.sessions.filter(s => !s.sample); save(); render(); }),
@@ -799,6 +919,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && S) 
   if (!S) { const t = await idb.get(KEY); try { S = t ? JSON.parse(t) : null; } catch (e) { S = null; } }
   if (!S) S = seed(true);
   S.settings = {...seed(false).settings, ...S.settings};
+  migrate(S);
   save(); render(false);
   setInterval(tick, 250);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(ok => { const p = $('#persist'); if (p && ok) p.textContent += ' El navegador ha marcado el almacenamiento como persistente.'; }); } catch (e) {}
