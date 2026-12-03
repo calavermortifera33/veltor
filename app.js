@@ -69,7 +69,67 @@ const PROG_EX = [
   ['dfneg', 'Negativas de dragon flag', 'reps', 'Core', 120, 'core', 5],
   ['dflag', 'Dragon flag', 'reps', 'Core', 120, 'core', 6]
 ];
-const SEED_VER = 2;
+const SEED_VER = 3;
+/* Gimnasio: [id, nombre, grupo, descanso] (todos se registran como kg + reps) */
+const GYM_EX = [
+  ['inclbench', 'Press inclinado con barra', 'Pecho', 150], ['dbbench', 'Press de banca con mancuernas', 'Pecho', 120],
+  ['dbincl', 'Press inclinado con mancuernas', 'Pecho', 120], ['declbench', 'Press declinado con barra', 'Pecho', 120],
+  ['dbfly', 'Aperturas con mancuernas', 'Pecho', 90], ['cablecross', 'Cruce de poleas', 'Pecho', 75],
+  ['pecdeck', 'Contractora (pec deck)', 'Pecho', 75], ['machpress', 'Press de pecho en máquina', 'Pecho', 90],
+  ['bbrow', 'Remo con barra', 'Espalda', 120], ['pendlay', 'Remo Pendlay', 'Espalda', 120],
+  ['cablerow', 'Remo en polea baja', 'Espalda', 90], ['tbarrow', 'Remo en T', 'Espalda', 120],
+  ['machrow', 'Remo en máquina', 'Espalda', 90], ['closelat', 'Jalón agarre estrecho (polea)', 'Espalda', 90],
+  ['cablepullover', 'Pullover en polea alta', 'Espalda', 75], ['dbpullover', 'Pullover con mancuerna', 'Espalda / pecho', 75],
+  ['hyperext', 'Hiperextensiones con disco', 'Lumbar', 75], ['rackpull', 'Rack pull', 'Espalda', 150],
+  ['bbshrug', 'Encogimientos con barra', 'Trapecio', 75], ['dbshrug', 'Encogimientos con mancuernas', 'Trapecio', 75],
+  ['dbohp', 'Press de hombro con mancuernas', 'Hombro', 120], ['arnold', 'Press Arnold', 'Hombro', 90],
+  ['machohp', 'Press de hombro en máquina', 'Hombro', 90], ['pushpress', 'Push press', 'Hombro', 150],
+  ['latraise', 'Elevaciones laterales con mancuernas', 'Hombro', 60], ['cablelat', 'Elevación lateral en polea', 'Hombro', 60],
+  ['frontraise', 'Elevaciones frontales', 'Hombro', 60], ['revfly', 'Pájaros con mancuernas', 'Hombro posterior', 60],
+  ['revpec', 'Pec deck invertido', 'Hombro posterior', 60], ['uprow', 'Remo al mentón', 'Hombro / trapecio', 75],
+  ['bbcurl', 'Curl con barra', 'Bíceps', 75], ['ezcurl', 'Curl con barra Z', 'Bíceps', 75],
+  ['dbcurl', 'Curl con mancuernas', 'Bíceps', 60], ['hammer', 'Curl martillo', 'Bíceps / antebrazo', 60],
+  ['preacher', 'Curl predicador (Scott)', 'Bíceps', 60], ['cablecurl', 'Curl en polea', 'Bíceps', 60],
+  ['inclcurl', 'Curl inclinado con mancuernas', 'Bíceps', 60], ['conccurl', 'Curl concentrado', 'Bíceps', 60],
+  ['skull', 'Press francés con barra Z', 'Tríceps', 75], ['pushdown', 'Extensión de tríceps en polea (cuerda)', 'Tríceps', 60],
+  ['ohext', 'Extensión de tríceps sobre la cabeza con mancuerna', 'Tríceps', 60], ['cgbench', 'Press de banca agarre cerrado', 'Tríceps / pecho', 120],
+  ['kickback', 'Patada de tríceps con mancuerna', 'Tríceps', 60], ['machdip', 'Fondos en máquina', 'Tríceps', 75],
+  ['wristcurl', 'Curl de muñeca con barra', 'Antebrazo', 45], ['revcurl', 'Curl inverso con barra', 'Antebrazo', 60],
+  ['frontsq', 'Sentadilla frontal', 'Piernas', 180], ['hacksq', 'Sentadilla hack (máquina)', 'Piernas', 150],
+  ['goblet', 'Sentadilla goblet', 'Piernas', 90], ['smithsq', 'Sentadilla en multipower', 'Piernas', 150],
+  ['rdl', 'Peso muerto rumano', 'Isquios / glúteo', 150], ['sumodl', 'Peso muerto sumo', 'Cadena posterior', 180],
+  ['dbrdl', 'Peso muerto rumano con mancuernas', 'Isquios / glúteo', 120], ['goodmorning', 'Buenos días con barra', 'Isquios / lumbar', 120],
+  ['legext', 'Extensión de cuádriceps', 'Cuádriceps', 75], ['lyingcurl', 'Curl femoral tumbado', 'Isquios', 75],
+  ['seatedcurl', 'Curl femoral sentado', 'Isquios', 75], ['dblunge', 'Zancadas con mancuernas', 'Piernas', 90],
+  ['bblunge', 'Zancadas con barra', 'Piernas', 120], ['dbbulg', 'Búlgara con mancuernas', 'Piernas', 90],
+  ['stepup', 'Step-up con mancuernas', 'Piernas', 90], ['hipthrust', 'Hip thrust con barra', 'Glúteo', 120],
+  ['glutekick', 'Patada de glúteo en polea', 'Glúteo', 60], ['abductor', 'Abductores en máquina', 'Glúteo', 60],
+  ['adductor', 'Aductores en máquina', 'Aductores', 60], ['calfstand', 'Elevación de gemelos de pie', 'Gemelos', 60],
+  ['calfseat', 'Elevación de gemelos sentado', 'Gemelos', 60], ['calfpress', 'Gemelos en prensa', 'Gemelos', 60],
+  ['cablecrunch', 'Crunch en polea alta', 'Core', 60], ['woodchop', 'Leñador en polea', 'Core', 60],
+  ['pallof', 'Pallof press', 'Core', 45], ['machcrunch', 'Crunch en máquina', 'Core', 60],
+  ['powerclean', 'Cargada de potencia (power clean)', 'Cuerpo completo', 150], ['thruster', 'Thruster con barra', 'Cuerpo completo', 120],
+  ['kbswing', 'Swing con kettlebell', 'Cuerpo completo', 75], ['landmine', 'Press landmine', 'Hombro / pecho', 90]
+];
+const GYM_ROUTINES = [
+  {id: 'r6', name: 'Gimnasio: torso', blocks: [
+    {kind: 'normal', exIds: ['bench'], sets: 4, t: {kg: 60, reps: 6}},
+    {kind: 'normal', exIds: ['bbrow'], sets: 4, t: {kg: 50, reps: 8}},
+    {kind: 'superset', exIds: ['dbohp', 'latpull'], sets: 3, t: {dbohp: {kg: 16, reps: 10}, latpull: {kg: 45, reps: 10}}},
+    {kind: 'superset', exIds: ['ezcurl', 'pushdown'], sets: 3, t: {ezcurl: {kg: 25, reps: 10}, pushdown: {kg: 20, reps: 12}}},
+    {kind: 'normal', exIds: ['latraise'], sets: 3, t: {kg: 8, reps: 15}}]},
+  {id: 'r7', name: 'Gimnasio: pierna', blocks: [
+    {kind: 'normal', exIds: ['squat'], sets: 4, t: {kg: 80, reps: 5}},
+    {kind: 'normal', exIds: ['rdl'], sets: 3, t: {kg: 70, reps: 8}},
+    {kind: 'normal', exIds: ['hipthrust'], sets: 3, t: {kg: 80, reps: 10}},
+    {kind: 'superset', exIds: ['legext', 'lyingcurl'], sets: 3, t: {legext: {kg: 40, reps: 12}, lyingcurl: {kg: 30, reps: 12}}},
+    {kind: 'normal', exIds: ['calfstand'], sets: 4, t: {kg: 60, reps: 12}}]}
+];
+function applyGym(exs) {
+  for (const [id, name, group, rest] of GYM_EX) if (!exs.some(x => x.id === id)) exs.push({id, name, type: 'weight', group, rest, custom: false});
+  return exs;
+}
+const addRoutines = (routines, list) => list.forEach(r => { if (!routines.some(x => x.id === r.id)) routines.push(JSON.parse(JSON.stringify(r))); });
 const SKILL_ROUTINE = {id: 'r5', name: 'Habilidades: pino y front lever', blocks: [
   {kind: 'normal', exIds: ['wallhs'], sets: 3, t: {sec: 30}},
   {kind: 'normal', exIds: ['pike'], sets: 3, t: {reps: 8}},
@@ -86,8 +146,8 @@ function applyProgs(exs) {
 }
 function migrate(st) {
   if ((st.seedVer || 1) >= SEED_VER) return;
-  applyProgs(st.exercises);
-  if (!st.routines.some(r => r.id === SKILL_ROUTINE.id)) st.routines.push(JSON.parse(JSON.stringify(SKILL_ROUTINE)));
+  applyProgs(st.exercises); applyGym(st.exercises);
+  addRoutines(st.routines, [SKILL_ROUTINE, ...GYM_ROUTINES]);
   st.seedVer = SEED_VER;
 }
 const stepsOf = prog => S.exercises.filter(x => x.prog === prog && !x.archived).sort((a, b) => num(a.lvl) - num(b.lvl));
@@ -168,9 +228,9 @@ function seed(withHistory = true) {
     {id: 'r4', name: 'Intervalos de burpees', blocks: [
       {kind: 'interval', exIds: ['burpee'], interval: {work: 20, rest: 10, rounds: 8}},
       {kind: 'normal', exIds: ['hollow'], sets: 3, t: {sec: 30}}]},
-    JSON.parse(JSON.stringify(SKILL_ROUTINE))
+    ...[SKILL_ROUTINE, ...GYM_ROUTINES].map(r => JSON.parse(JSON.stringify(r)))
   ];
-  applyProgs(exercises);
+  applyProgs(exercises); applyGym(exercises);
   const st = {v: 1, seedVer: SEED_VER, tab: 'train', settings: {bw: 75, rest: 90, sound: true, vib: true, autoRest: true}, exercises, routines, sessions: [], active: null, rest: null};
   if (withHistory) st.sessions = seedHistory(st);
   return st;
@@ -621,7 +681,13 @@ function libList() {
   if (UI.libType === 'prog') return progView();
   const q = UI.libQ.trim().toLowerCase();
   const list = S.exercises.filter(x => !x.archived && (UI.libType === 'all' || x.type === UI.libType) && (!q || (x.name + ' ' + (x.group || '')).toLowerCase().includes(q)));
-  return list.map(x => `<button class="card" data-act="exedit" data-id="${E(x.id)}"><span class="grow"><b>${E(x.name)}</b><span class="mut">${x.prog && PROGS[x.prog] ? E(PROGS[x.prog]) + ', paso ' + num(x.lvl) : E(x.group || 'Sin grupo')}${prSummary(x.id) ? ' · ' + prSummary(x.id) : ''}</span></span><span class="badge">${TYPES[x.type]}</span></button>`).join('') || '<p class="empty">Ningún ejercicio coincide.</p>';
+  const card = x => `<button class="card" data-act="exedit" data-id="${E(x.id)}"><span class="grow"><b>${E(x.name)}</b><span class="mut">${x.prog && PROGS[x.prog] ? E(PROGS[x.prog]) + ', paso ' + num(x.lvl) : E(x.group || 'Sin grupo')}${prSummary(x.id) ? ' · ' + prSummary(x.id) : ''}</span></span><span class="badge">${TYPES[x.type]}</span></button>`;
+  if (!list.length) return '<p class="empty">Ningún ejercicio coincide.</p>';
+  if (UI.libType !== 'weight') return list.map(card).join('');
+  const by = {};
+  list.forEach(x => { const g = (x.group || 'Otros').split(' / ')[0]; (by[g] = by[g] || []).push(x); });
+  const ORD = ['Pecho', 'Espalda', 'Hombro', 'Hombro posterior', 'Trapecio', 'Bíceps', 'Tríceps', 'Antebrazo', 'Piernas', 'Cuádriceps', 'Isquios', 'Glúteo', 'Aductores', 'Gemelos', 'Cadena posterior', 'Lumbar', 'Core', 'Cuerpo completo'], o = g => { const i = ORD.indexOf(g); return i < 0 ? 99 : i; };
+  return Object.keys(by).sort((a, b) => o(a) - o(b) || a.localeCompare(b, 'es')).map(g => `<h3 class="grp">${E(g)} <span class="mut">${by[g].length}</span></h3>` + by[g].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(card).join('')).join('');
 }
 function vLibrary() {
   return `<div class="sesshead"><h1>Ejercicios</h1><button class="btn acc" data-act="exnew">+ Nuevo</button></div>
