@@ -554,7 +554,7 @@ function vSession() {
 function vBlock(b) {
   const per = b.exIds.length, iv = b.cfg.interval;
   const head = `<div class="bhead"><span class="tag k-${b.kind}">${KINDS[b.kind]}</span>${b.kind === 'interval' ? `<span class="mut">${iv.work} s trabajo · ${iv.rest} s descanso · ${iv.rounds} rondas</span>` : ''}<span class="grow"></span><button class="icon-btn" data-act="bmenu" data-b="${b.id}" aria-label="Opciones del bloque">⋯</button></div>`;
-  const heads = b.exIds.map((id, i) => `<div class="exh"><h3>${per > 1 ? `<i>${LET[i]}</i>` : ''}${E(nm(id))}</h3><p class="last">${lastLine(id)}</p>${vStep(b, id)}</div>`).join('');
+  const heads = b.exIds.map((id, i) => `<div class="exh"><h3>${per > 1 ? `<i>${LET[i]}</i>` : ''}${E(nm(id))}</h3><p class="last">${lastLine(id)}</p>${vStep(b, id)}${techBtn(exById(id))}</div>`).join('');
   const rows = b.sets.map((r, i) => {
     const round = Math.floor(i / per);
     const lbl = per > 1 ? LET[i % per] + (round + 1) : b.kind === 'interval' ? 'R' + (round + 1) : String(round + 1);
@@ -569,6 +569,19 @@ function vStep(b, id) {
   const si = stepInfo(exById(id)); if (!si) return '';
   return `<div class="step"><span class="mut">${E(si.name)}: paso ${si.i + 1} de ${si.n}${si.next ? ' · siguiente: ' + E(si.next.name) : ' · último paso'}</span>
     <span class="mini">${si.prev ? `<button data-act="swapx" data-b="${b.id}" data-from="${E(id)}" data-to="${E(si.prev.id)}" aria-label="Paso más fácil: ${E(si.prev.name)}">← Más fácil</button>` : ''}${si.next ? `<button data-act="swapx" data-b="${b.id}" data-from="${E(id)}" data-to="${E(si.next.id)}" aria-label="Paso más difícil: ${E(si.next.name)}">Más difícil →</button>` : ''}</span></div>`;
+}
+/* --- Videos de técnica: enlace propio (YouTube se ve dentro de la app) o búsqueda en YouTube --- */
+function ytId(u) {
+  const m = String(u || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+const techUrl = ex => ex.video || 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ex.name + ' técnica ejecución');
+const techBtn = (ex, cls = 'vbtn') => `<a class="${cls}" href="${E(techUrl(ex))}" target="_blank" rel="noopener" data-act="video" data-id="${E(ex.id)}">▶ ${ex.video ? 'Ver video' : 'Ver técnica'}</a>`;
+function openVideo(ex) {
+  const id = ytId(ex.video);
+  openSheet(`<div class="sh-h"><h2>${E(ex.name)}</h2><button class="icon-btn" data-act="close" aria-label="Cerrar">✕</button></div>
+    <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1" title="${E(ex.name)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <a class="btn wide" href="${E(ex.video)}" target="_blank" rel="noopener">Abrir en YouTube</a>`);
 }
 function totalTxt(r) { return `Total ${kf(num(S.active.bw) + num(r.kg))} kg (corporal + lastre)`; }
 function vRow(r, ex, lbl, rend, kind) {
@@ -707,6 +720,9 @@ function openEx(id) {
     <label class="fld"><span>Paso nº</span><input id="edLvl" type="number" inputmode="decimal" step="any" min="0" value="${ED.lvl == null ? '' : E(ED.lvl)}" placeholder="1"></label></div>
     <p class="note" style="margin-top:0">El paso ordena el ejercicio dentro de la progresión (usa 2,5 para meterlo entre el 2 y el 3).</p>
     <label class="fld"><span>Grupo muscular</span><input id="edGroup" value="${E(ED.group || '')}" placeholder="Ej. Espalda" autocomplete="off"></label>
+    <label class="fld"><span>Video de técnica (opcional)</span><input id="edVideo" type="url" inputmode="url" value="${E(ED.video || '')}" placeholder="Pega un enlace de YouTube, Instagram, TikTok…" autocomplete="off"></label>
+    <p class="note" style="margin-top:-6px">Sin enlace, “Ver técnica” busca el ejercicio en YouTube. Los enlaces de YouTube se ven dentro de Veltor.</p>
+    ${ED.isNew ? '' : techBtn(ED, 'btn wide')}
     <label class="fld"><span>Descanso tras cada serie (s)</span><input id="edRest" type="number" inputmode="numeric" min="0" value="${ED.rest === '' || ED.rest == null ? '' : E(ED.rest)}" placeholder="Por defecto: ${num(S.settings.rest)}"></label>
     <div class="row2">${ED.isNew ? '' : '<button class="btn danger" data-act="exdel">Borrar</button>'}<button class="btn acc grow" data-act="exsave">Guardar</button></div>`);
   ED.desc = desc;
@@ -870,6 +886,12 @@ const A = {
       <div class="list"><button class="btn" data-act="bmove" data-b="${b.id}" data-d="-1">Mover arriba</button><button class="btn" data-act="bmove" data-b="${b.id}" data-d="1">Mover abajo</button>
       <button class="btn" data-act="bpop" data-b="${b.id}">Quitar la última ${b.exIds.length > 1 ? 'ronda' : 'serie'}</button><button class="btn danger" data-act="bdel" data-b="${b.id}">Quitar bloque</button></div>`);
   },
+  video: (t, d) => {
+    if (navigator.onLine === false) { toast('Sin conexión: los videos necesitan internet'); return; }
+    const ex = d.id === ED?.id && $('#edVideo') ? {...ED, video: $('#edVideo').value.trim() || undefined} : exById(d.id);
+    if (ytId(ex.video)) { openVideo(ex); return; }
+    return 'pass';
+  },
   swapx: (t, d) => {
     const b = blk(d.b); if (!b) return;
     if (b.sets.some(x => x.done)) return toast('Ya hay series hechas aquí: añade un bloque nuevo con ' + nm(d.to));
@@ -923,7 +945,7 @@ const A = {
   exsave: () => {
     const name = $('#edName').value.trim(); if (!name) return toast('Ponle un nombre');
     const rest = $('#edRest').value;
-    const ex = {id: ED.id, name, type: ED.type, group: $('#edGroup').value.trim(), rest: rest === '' ? '' : num(rest), custom: ED.custom !== false, prog: $('#edProg').value || undefined, lvl: $('#edProg').value ? (num($('#edLvl').value) || 99) : undefined};
+    const ex = {id: ED.id, name, type: ED.type, group: $('#edGroup').value.trim(), rest: rest === '' ? '' : num(rest), custom: ED.custom !== false, video: /^https?:\/\//i.test($('#edVideo').value.trim()) ? $('#edVideo').value.trim() : undefined, prog: $('#edProg').value || undefined, lvl: $('#edProg').value ? (num($('#edLvl').value) || 99) : undefined};
     if (ED.isNew) S.exercises.push(ex); else S.exercises = S.exercises.map(x => x.id === ex.id ? {...x, ...ex} : x);
     closeSheet(); save(); render(); toast('Ejercicio guardado');
   },
@@ -960,7 +982,7 @@ const A = {
 document.addEventListener('pointerdown', unlock, {passive: true});
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t || !S) return;
-  const f = A[t.dataset.act]; if (f) { e.preventDefault(); f(t, t.dataset, e); }
+  const f = A[t.dataset.act]; if (f && f(t, t.dataset, e) !== 'pass') e.preventDefault();
 });
 document.addEventListener('input', e => {
   const t = e.target; if (!S) return;
